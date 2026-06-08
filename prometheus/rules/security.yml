@@ -1,0 +1,32 @@
+groups:
+  - name: docker-security-alerts
+    rules:
+      - alert: ContainerOomKilled
+        expr: increase(container_oom_events_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Container OOM event detected"
+          description: "cAdvisor reported an OOM event in {{ $labels.name }} during the last 5 minutes."
+
+      - alert: DockerDiscoveredMetricsTargetDown
+        expr: up{job="docker-dynamic"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Dynamically discovered Docker metrics target is down"
+          description: "Docker-discovered target {{ $labels.container }} at {{ $labels.instance }} is not scrapeable."
+
+      - alert: MonitoringStackContainerMissing
+        expr: absent(container_last_seen{name=~"fxbc-prometheus|fxbc-grafana|fxbc-alertmanager|fxbc-node-exporter|fxbc-cadvisor"})
+        for: 1m
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "A monitoring stack container disappeared"
+          description: "cAdvisor no longer sees one or more expected monitoring stack containers."

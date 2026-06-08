@@ -1,0 +1,14 @@
+.agents/
+.codex/
+
+# Local/editor noise
+.DS_Store
+*.swp
+*.swo
+
+# Runtime logs
+*.log
+
+# Local environment files
+.env
+.env.*
